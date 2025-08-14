@@ -1,0 +1,77 @@
+// WeMos D1 Mini 4-LED Light Show
+// Red -> D1, Green -> D2, Yellow -> D3, Blue -> D4
+
+#define LED_RED    D1
+#define LED_GREEN  D2
+#define LED_YELLOW D3
+#define LED_BLUE   D4
+
+// Put them in an array for easy looping
+int leds[] = {LED_RED, LED_GREEN, LED_YELLOW, LED_BLUE};
+int ledCount = 4;
+
+void setup() {
+  for (int i = 0; i < ledCount; i++) {
+    pinMode(leds[i], OUTPUT);
+    digitalWrite(leds[i], LOW);
+  }
+}
+
+void loop() {
+  chase(100);       // Chasing lights
+  blinkAll(3, 150); // Blink all together
+  wave(100);        // One-by-one forward and backward
+  sparkle(500);     // Random sparkle effect
+}
+
+// Pattern: chase one LED at a time
+void chase(int delayTime) {
+  for (int i = 0; i < ledCount; i++) {
+    allOff();
+    digitalWrite(leds[i], HIGH);
+    delay(delayTime);
+  }
+}
+
+// Pattern: blink all LEDs together
+void blinkAll(int times, int delayTime) {
+  for (int t = 0; t < times; t++) {
+    allOn();
+    delay(delayTime);
+    allOff();
+    delay(delayTime);
+  }
+}
+
+// Pattern: wave forward and backward
+void wave(int delayTime) {
+  for (int i = 0; i < ledCount; i++) {
+    allOff();
+    digitalWrite(leds[i], HIGH);
+    delay(delayTime);
+  }
+  for (int i = ledCount - 2; i > 0; i--) { // back without repeating ends
+    allOff();
+    digitalWrite(leds[i], HIGH);
+    delay(delayTime);
+  }
+}
+
+// Pattern: sparkle random LEDs
+void sparkle(int durationMs) {
+  unsigned long start = millis();
+  while (millis() - start < durationMs) {
+    int r = random(0, ledCount);
+    digitalWrite(leds[r], HIGH);
+    delay(50);
+    digitalWrite(leds[r], LOW);
+  }
+}
+
+// Helper functions
+void allOn() {
+  for (int i = 0; i < ledCount; i++) digitalWrite(leds[i], HIGH);
+}
+void allOff() {
+  for (int i = 0; i < ledCount; i++) digitalWrite(leds[i], LOW);
+}
